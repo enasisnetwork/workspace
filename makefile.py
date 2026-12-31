@@ -34,7 +34,7 @@ def workspace(
     custom = Path('workspace.mk')
 
     if not custom.exists():
-        return None
+        return
 
     makeout(
         '\n <c90>Workspace/'
@@ -64,9 +64,8 @@ def children(  # noqa: CFQ001
     ) -> Optional[str]:
 
         pattern = (
-            rf'^{key}\s*\+?=\s*'
-            r'([^\n]+(?:\n[ \t]+'
-            r'[^\n]+)*)')
+            rf'^{key}[ \t]*'
+            r'(\+?=)[ \t]*(.*)$')
 
         matches = re_findall(
             pattern, content,
@@ -75,13 +74,16 @@ def children(  # noqa: CFQ001
         if not matches:
             return None
 
-        newline = r'\\\n'
-        spaced = ' '
+        value = ''
 
-        return (
-            str(matches[-1])
-            .replace(newline, spaced)
-            .strip())
+        for operator, match in matches:
+
+            if operator == '+=':
+                match = f'{value} {match}'
+
+            value = match.strip()
+
+        return value or None
 
 
     def _print(
@@ -99,28 +101,29 @@ def children(  # noqa: CFQ001
         keys: str,
     ) -> list[str]:
 
-        spaces = r'\s{2,}'
-        spaced = ' '
-
-        return (
-            re_sub(spaces, spaced, keys)
-            .split(' '))
+        return keys.split()
 
 
     for file in makefiles:
 
-        content = makeread(file)
+        newline = r'\\\n[ \t]*'
+        spaced = ' '
+
+        content = re_sub(
+            newline, spaced,
+            makeread(file))
 
         base = _value('WKSP_PROJKEY')
         make = _value('WKSP_MEXTEND')
 
         keys: set[str] = set()
+        extend: set[str] = set()
 
         if base is not None:
             keys.update(_keys(base))
 
         if make is not None:
-            keys.update(_keys(make))
+            extend.update(_keys(make))
 
         for key in sorted(keys):
 
@@ -136,7 +139,7 @@ def children(  # noqa: CFQ001
                 f'\n <c37>{base}/'
                 f'<c90>{path}<c0>')
 
-            if make == key:
+            if key in extend:
                 _print(
                     f'{path}-make',
                     'Interact with the'

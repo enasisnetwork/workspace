@@ -9,6 +9,8 @@
 
 PYTHON ?= python
 
+MAKEFLAGS += --no-print-directory
+
 
 
 -include workspace.env
@@ -63,6 +65,18 @@ setup:
 	$(call MAKE_PR2NT,\
 		<cD>make <cL>setup<c0>)
 	@#
+	@$(MAKE) setup-directories
+	@$(MAKE) setup-execution
+
+
+
+.PHONY: setup-directories
+setup-directories:
+	@## Setup relevant directories for projects
+	@#
+	$(call MAKE_PR2NT,\
+		<cD>make <cL>setup-directories<c0>)
+	@#
 	$(call MAKE_PR3NT,\
 		<c37>Creating directories..<c0>)
 	@mkdir -p Configure
@@ -72,21 +86,32 @@ setup:
 	@mkdir -p Projects
 	@mkdir -p Temporary
 	$(call MAKE_PR1NT,<cD>DONE<c0>)
+
+
+
+.PHONY: setup-execution
+setup-execution:
+	@## Setup relevant directories for projects
+	@#
+	$(call MAKE_PR2NT,\
+		<cD>make <cL>setup-execution<c0>)
 	@#
 	@if [ ! -d 'Execution/PyEnv/versions/3.11.10' ]; then \
 		$(MAKE) pyenv-install pyenv_version=3.11.10; \
 	fi
-	@ln -srf Execution/PyEnv/versions/3.11.10 \
+	@ln -srfT Execution/PyEnv/versions/3.11.10 \
 		Execution/python311
 	@#
 	@if [ ! -d 'Execution/PyEnv/versions/3.12.6' ]; then \
 		$(MAKE) pyenv-install pyenv_version=3.12.6; \
 	fi
-	@ln -srf Execution/PyEnv/versions/3.12.6 \
+	@ln -srfT Execution/PyEnv/versions/3.12.6 \
 		Execution/python312
 	@#
-	$(MAKE) nvm-install nvm_version=24.16.0
-	@ln -srf Execution/nvm/versions/node/v24.16.0 \
+	@if [ ! -d 'Execution/nvm/versions/node/v24.16.0' ]; then \
+		$(MAKE) nvm-install nvm_version=24.16.0; \
+	fi
+	@ln -srfT Execution/nvm/versions/node/v24.16.0 \
 		Execution/nodejs24
 
 
@@ -113,7 +138,7 @@ pyenv-clone:
 pyenv-update:
 	@## Update local copy of PyEnv repository
 	@#
-	$(MAKE) pyenv-clone
+	@$(MAKE) pyenv-clone
 	@#
 	$(call MAKE_PR2NT,\
 		<cD>make <cL>pyenv-update<c0>)
@@ -154,7 +179,7 @@ pyenv-remove:
 pyenv-install:
 	@## Download and compile the Python version
 	@#
-	$(MAKE) pyenv-update
+	@$(MAKE) pyenv-update
 	@#
 	$(call MAKE_PR2NT,\
 		<cD>make <cL>pyenv-install<c0>)
@@ -164,7 +189,7 @@ ifndef pyenv_version
 endif
 	@PYENV_ROOT=Execution/PyEnv \
 		Execution/PyEnv/bin/pyenv \
-		install $(pyenv_version)
+		install --skip-existing $(pyenv_version)
 	@Execution/PyEnv/versions/$(pyenv_version)/bin/python \
 		-m pip install --upgrade pip
 	@Execution/PyEnv/versions/$(pyenv_version)/bin/python \
@@ -195,7 +220,7 @@ nvm-clone:
 nvm-update:
 	@## Update local copy of NVM repository
 	@#
-	$(MAKE) nvm-clone
+	@$(MAKE) nvm-clone
 	@#
 	$(call MAKE_PR2NT,\
 		<cD>make <cL>nvm-update<c0>)
@@ -235,7 +260,7 @@ nvm-remove:
 nvm-install:
 	@## Download and setup the NodeJS version
 	@#
-	$(MAKE) nvm-update
+	@$(MAKE) nvm-update
 	@#
 	$(call MAKE_PR2NT,\
 		<cD>make <cL>nvm-install<c0>)

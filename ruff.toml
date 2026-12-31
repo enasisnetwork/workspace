@@ -1,0 +1,5 @@
+[lint]
+
+ignore = [
+  "I001",    # flake8 handles imports
+  "UP045"]   # still allow Optional
