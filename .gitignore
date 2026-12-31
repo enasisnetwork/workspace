@@ -16,6 +16,7 @@
 !/makefile.py
 !/README.md
 !/require.txt
+!/ruff.toml
 !/setup.cfg
 
 
